@@ -1,6 +1,6 @@
-def read_rows(lines: list[str]) -> list[dict]:
-    rows = []
+def read_rows(lines):
     header = None
+    rows = []
     for line in lines:
         line = line.strip()
         if not line:
@@ -11,32 +11,35 @@ def read_rows(lines: list[str]) -> list[dict]:
             continue
         if len(fields) != len(header):
             continue
-        row = dict(zip(header, fields))
+        row = {}
+        for i in range(len(header)):
+            row[header[i]] = fields[i]
         rows.append(row)
     return rows
 
-def count_types(rows: list[dict]) -> dict:
+
+def count_types(rows):
     counts = {}
     for row in rows:
         kind = row["тип"]
         counts[kind] = counts.get(kind, 0) + 1
     return counts
 
-def total_minutes(rows: list[dict], kind : str) -> float:
+
+def total_minutes(rows, kind):
     total = 0.0
     for row in rows:
         if row["тип"] != kind:
             continue
         try:
-            minutes = float(row["минуты"].replace(",", "."))
+            total += float(row["минуты"].replace(",", "."))
         except ValueError:
             continue
-        total += minutes
     return round(total, 1)
 
-def to_csv(counts: dict) -> str:
-    lines = ["тип, количество"]
-    for kind in sorted(counts):
-        lines.append(f"{kind}, {counts[kind]}")
-    return "\n".join(lines) + "\n"
 
+def to_csv(counts):
+    text = "тип,количество\n"
+    for kind in sorted(counts):
+        text += f"{kind},{counts[kind]}\n"
+    return text
